@@ -1,0 +1,50 @@
+# Default stage composition (plan §2 config/pipeline.yaml).
+# Disabling a stage or changing top_n/K here requires no code change (acceptance criterion 5).
+pipeline:
+  stages:
+    - name: candidate_generation
+      enabled: true
+      params:
+        top_n: 200
+        overfetch_factor: 5
+        fallback_source: popularity
+        pre_filter_pushdown: true
+        retrievers:
+          - name: popularity
+            weight: 1.0
+            timeout_ms: 50
+            enabled: true
+          - name: item_cf
+            weight: 1.0
+            timeout_ms: 80
+            enabled: true
+          - name: mf_ann
+            weight: 1.0
+            timeout_ms: 100
+            enabled: true
+
+    - name: filtering
+      enabled: true
+      params:
+        # Hard-constraint pushdown happens in candidate_generation; this stage re-checks
+        # out-of-stock/age as a defense-in-depth backstop and applies the soft/expensive
+        # post-filters (recently-purchased, dedup).
+        exclude_recently_purchased: true
+        dedup: true
+
+    - name: ranking
+      enabled: true
+      params:
+        model_name: ranker_v1
+
+    - name: reranking
+      enabled: true
+      params:
+        diversity_lambda: 0.3
+        new_item_boost: 0.05
+
+    - name: postprocessing
+      enabled: true
+      params:
+        pinned_item_ids: []
+        blocked_item_ids: []

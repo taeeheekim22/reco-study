@@ -1,0 +1,42 @@
+// gRPC service contract for the recom-poc serving API (replaces the earlier FastAPI /recommend
+// and /healthz routes -- see explain.md's "FastAPI vs gRPC" section for why).
+syntax = "proto3";
+
+package recom_poc;
+
+service RecommendationService {
+  rpc Recommend (RecommendRequest) returns (RecommendResponse);
+  rpc HealthCheck (HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message RecommendRequest {
+  string user_id = 1;
+  int32 k = 2;
+  repeated string exclude_out_of_stock_ids = 3;
+  repeated string recently_purchased_ids = 4;
+}
+
+message RecommendedItem {
+  string item_id = 1;
+  double score = 2;
+  string source = 3;
+}
+
+message ServingMetadata {
+  string variant = 1;
+  repeated string stages_traversed = 2;
+  map<string, double> stage_latencies_ms = 3;
+  repeated string fallbacks_triggered = 4;
+  double total_latency_ms = 5;
+}
+
+message RecommendResponse {
+  repeated RecommendedItem items = 1;
+  ServingMetadata serving_metadata = 2;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  string status = 1;
+}

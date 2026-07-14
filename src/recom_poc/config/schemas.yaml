@@ -1,0 +1,11 @@
+# Layer 1 of the two-layer DSL: model/feature contracts.
+# Replaces the old ModelSignature Python class -- this is now the single declarative source
+# of truth for what features a model expects, instead of a hardcoded constant or a class
+# instantiated in Python code. Layer 2 (stage/retriever composition) is config/pipeline.yaml.
+schemas:
+  ranker_v1:
+    input_features:
+      - popularity_score
+      - recency_days
+      - price
+    output_name: score
